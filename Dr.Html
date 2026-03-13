@@ -1,0 +1,377 @@
+import React, { useState } from 'react';
+import { 
+  Home, 
+  LayoutGrid, 
+  Scan, 
+  CreditCard, 
+  ChevronRight, 
+  Zap, 
+  Smartphone, 
+  Eye, 
+  MessageCircle, 
+  HelpCircle,
+  MoreHorizontal,
+  ChevronLeft,
+  CheckCircle2,
+  Clock,
+  ArrowDownLeft,
+  Search,
+  Tv,
+  Droplets,
+  Flame,
+  Car,
+  Plane,
+  Building2,
+  ShieldCheck,
+  Coins,
+  Ticket,
+  Wallet,
+  Activity
+} from 'lucide-react';
+
+/**
+ * Slice App - Fixed Explore Page & History
+ * - Fixed: Explore page rendering issue.
+ * - History: Salary credits from Tower Research Capital.
+ * - Balance: ₹4,80,500.
+ */
+
+const App = () => {
+  const [activeTab, setActiveTab] = useState(0); 
+  const [currentView, setCurrentView] = useState('main'); 
+  const [selectedBill, setSelectedBill] = useState(null);
+  const [balance, setBalance] = useState(480500);
+  const [paymentAmount, setPaymentAmount] = useState("480500");
+  const [tempInput, setTempInput] = useState("");
+
+  const formatCurrency = (num) => {
+    return new Intl.NumberFormat('en-IN').format(num);
+  };
+
+  const handleKeypad = (val) => {
+    if (val === 'back') {
+      setPaymentAmount(prev => prev.length > 1 ? prev.slice(0, -1) : "0");
+    } else if (val === '.') {
+      if (!paymentAmount.includes('.')) setPaymentAmount(prev => prev + ".");
+    } else {
+      setPaymentAmount(prev => (prev === "0" || prev === "480500") ? String(val) : prev + val);
+    }
+  };
+
+  // --- SUB-PAGES ---
+
+  const AddMoneyScreen = () => (
+    <div className="flex flex-col h-full bg-white animate-in slide-in-from-bottom duration-300">
+      <div className="p-6 flex items-center border-b border-gray-50">
+        <button onClick={() => setCurrentView('main')} className="p-2 -ml-2 active:bg-gray-100 rounded-full">
+          <ChevronLeft size={24} />
+        </button>
+        <h2 className="ml-2 text-xl font-bold">Add Money</h2>
+      </div>
+      <div className="p-8 flex-1">
+        <p className="text-gray-400 font-bold text-xs mb-2 uppercase tracking-widest">Enter Amount</p>
+        <div className="text-5xl font-black mb-12 flex items-center">
+          <span className="text-3xl mr-2 text-gray-200">₹</span>
+          <input 
+            type="number" 
+            placeholder="0"
+            className="w-full outline-none text-[#c026d3]"
+            autoFocus
+            onChange={(e) => setTempInput(e.target.value)}
+          />
+        </div>
+        <button 
+          onClick={() => {
+            const val = parseFloat(tempInput) || 0;
+            setBalance(prev => prev + val);
+            setCurrentView('success');
+          }}
+          className="w-full bg-[#c026d3] text-white py-4 rounded-3xl font-black text-lg active:scale-95 transition-transform"
+        >
+          Proceed to Add
+        </button>
+      </div>
+    </div>
+  );
+
+  const BillPayScreen = () => (
+    <div className="flex flex-col h-full bg-white animate-in slide-in-from-right duration-300">
+      <div className="p-6 flex items-center border-b border-gray-50">
+        <button onClick={() => setCurrentView('main')} className="p-2 -ml-2 active:bg-gray-100 rounded-full">
+          <ChevronLeft size={24} />
+        </button>
+        <h2 className="ml-2 text-xl font-bold">{selectedBill}</h2>
+      </div>
+      <div className="p-8">
+        <label className="block text-gray-400 font-bold text-xs mb-4 uppercase tracking-wider">
+          Consumer Details
+        </label>
+        <input 
+          type="text" 
+          placeholder={`Enter ${selectedBill} Details`}
+          className="w-full border-b-2 border-gray-100 py-3 text-xl font-bold outline-none focus:border-[#c026d3] mb-10 transition-colors"
+        />
+        <button 
+          onClick={() => setCurrentView('success')}
+          className="w-full bg-[#c026d3] text-white py-4 rounded-3xl font-black text-lg active:scale-95 transition-transform"
+        >
+          Pay Bill
+        </button>
+      </div>
+    </div>
+  );
+
+  const SuccessScreen = () => (
+    <div className="flex flex-col h-full bg-white items-center justify-center p-8 animate-in zoom-in duration-300">
+      <div className="text-green-500 mb-6 scale-125"><CheckCircle2 size={90} strokeWidth={1.5} /></div>
+      <h2 className="text-3xl font-black mb-2">Success!</h2>
+      <p className="text-gray-400 font-bold mb-12">Transaction Completed</p>
+      <button onClick={() => setCurrentView('main')} className="w-full bg-black text-white py-4 rounded-3xl font-black text-lg">Done</button>
+    </div>
+  );
+
+  // --- MAIN SCREENS ---
+
+  const HistoryScreen = () => (
+    <div className="flex flex-col h-full bg-white animate-in fade-in duration-300 overflow-y-auto pb-24">
+      <div className="sticky top-0 bg-white/80 backdrop-blur-md p-6 z-10 border-b border-gray-50">
+        <div className="flex justify-between items-center mb-6">
+          <h1 className="text-3xl font-black text-gray-900 tracking-tight">Activity</h1>
+          <button className="p-2.5 bg-gray-50 rounded-full"><Search size={20} className="text-gray-400" /></button>
+        </div>
+        <div className="flex space-x-2">
+          <span className="bg-black text-white px-5 py-2 rounded-full text-xs font-black">All</span>
+          <span className="bg-gray-50 text-gray-400 px-5 py-2 rounded-full text-xs font-black">Payments</span>
+          <span className="bg-gray-50 text-gray-400 px-5 py-2 rounded-full text-xs font-black">Credits</span>
+        </div>
+      </div>
+
+      <div className="p-4 space-y-8">
+        <div>
+          <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] px-3 mb-4">March 2026</p>
+          <div className="bg-white rounded-[2rem] p-5 flex items-center justify-between border border-gray-50 shadow-sm">
+            <div className="flex items-center">
+              <div className="w-14 h-14 rounded-2xl bg-green-50 flex items-center justify-center text-green-600 mr-4">
+                <ArrowDownLeft size={28} />
+              </div>
+              <div>
+                <p className="text-sm font-black text-gray-900 leading-tight">Tower Research Capital...</p>
+                <div className="flex items-center mt-1 space-x-2">
+                  <span className="text-[10px] text-gray-400 font-bold">6 Mar • Salary</span>
+                </div>
+              </div>
+            </div>
+            <p className="text-xl font-black text-green-600 tracking-tighter">+₹1,68,000</p>
+          </div>
+        </div>
+
+        <div>
+          <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] px-3 mb-4">February 2026</p>
+          <div className="bg-white rounded-[2rem] p-5 flex items-center justify-between border border-gray-50 shadow-sm">
+            <div className="flex items-center">
+              <div className="w-14 h-14 rounded-2xl bg-green-50 flex items-center justify-center text-green-600 mr-4">
+                <ArrowDownLeft size={28} />
+              </div>
+              <div>
+                <p className="text-sm font-black text-gray-900 leading-tight">Tower Research Capital...</p>
+                <div className="flex items-center mt-1 space-x-2">
+                  <span className="text-[10px] text-gray-400 font-bold">5 Feb • Salary</span>
+                </div>
+              </div>
+            </div>
+            <p className="text-xl font-black text-green-600 tracking-tighter">+₹3,12,500</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  const BankingScreen = () => (
+    <div className="flex flex-col h-full bg-white p-5 pb-24 overflow-y-auto">
+      <div className="flex justify-between items-center mb-8 pt-4">
+        <h1 className="text-3xl font-black text-gray-900 tracking-tight">Banking</h1>
+        <div className="w-10 h-10 rounded-full bg-slate-400 flex items-center justify-center text-white font-bold">Y</div>
+      </div>
+      <div className="bg-white border border-gray-100 rounded-[2.5rem] p-7 shadow-sm mb-6 border-b-4 border-b-gray-50">
+        <p className="text-gray-400 text-xs font-bold mb-3">Savings Account</p>
+        <div className="text-5xl font-black text-gray-900 mb-6 tracking-tighter">₹{formatCurrency(balance)}</div>
+        <div className="flex items-center text-green-500 text-xs font-black mb-8"><Zap size={14} className="mr-1.5 fill-current" /> Daily Interest Enabled</div>
+        <div className="border-t border-dashed border-gray-100 pt-6 flex justify-between items-center">
+          <div><p className="text-purple-600 font-black text-sm">Grow Savings</p><p className="text-gray-400 text-[10px] font-bold">Earn interest daily</p></div>
+          <button onClick={() => setCurrentView('add-money')} className="bg-[#c026d3] text-white px-6 py-3 rounded-2xl text-xs font-black shadow-lg shadow-purple-100 active:scale-95 transition-transform">Add money</button>
+        </div>
+      </div>
+    </div>
+  );
+
+  const ExploreScreen = () => (
+    <div className="flex flex-col h-full bg-gray-50/30 p-5 pb-24 overflow-y-auto animate-in fade-in duration-500">
+      <div className="flex justify-between items-center mb-6 pt-4">
+        <h1 className="text-3xl font-black text-gray-900 tracking-tight">Explore</h1>
+        <div className="w-10 h-10 rounded-full bg-slate-400 flex items-center justify-center text-white font-bold border-2 border-white">Y</div>
+      </div>
+
+      {/* Grid Sections */}
+      <div className="space-y-6">
+        {/* Recharge Section */}
+        <div className="bg-white rounded-[2.5rem] p-6 shadow-sm border border-gray-50">
+          <div className="flex justify-between items-center mb-6">
+            <h2 className="text-xl font-black text-gray-800">Recharge & bills</h2>
+            <span className="bg-blue-500 text-white text-[9px] font-black px-2 py-0.5 rounded-full">₹0 FEE</span>
+          </div>
+          <div className="grid grid-cols-4 gap-4">
+            {[
+              { icon: <Smartphone size={22} />, label: 'Mobile', color: 'text-blue-500' },
+              { icon: <Tv size={22} />, label: 'DTH', color: 'text-orange-500' },
+              { icon: <Zap size={22} />, label: 'Electricity', color: 'text-yellow-500' },
+              { icon: <CreditCard size={22} />, label: 'Credit', color: 'text-purple-500' },
+              { icon: <Droplets size={22} />, label: 'Water', color: 'text-sky-500' },
+              { icon: <Flame size={22} />, label: 'Gas', color: 'text-red-500' },
+              { icon: <Car size={22} />, label: 'Fastag', color: 'text-teal-500' },
+              { icon: <MoreHorizontal size={22} />, label: 'More', color: 'text-gray-400' }
+            ].map((item, i) => (
+              <button key={i} onClick={() => { setSelectedBill(item.label); setCurrentView('bill-pay'); }} className="flex flex-col items-center">
+                <div className={`w-14 h-14 rounded-2xl flex items-center justify-center ${item.color} mb-2 bg-gray-50/80`}>
+                  {item.icon}
+                </div>
+                <span className="text-[10px] text-gray-500 font-black">{item.label}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Travel Section */}
+        <div className="bg-white rounded-[2.5rem] p-6 shadow-sm border border-gray-50">
+          <h2 className="text-xl font-black text-gray-800 mb-6">Travel & Fun</h2>
+          <div className="grid grid-cols-4 gap-4">
+            {[
+              { icon: <Plane size={22} />, label: 'Flights', color: 'text-blue-600' },
+              { icon: <Building2 size={22} />, label: 'Hotels', color: 'text-rose-500' },
+              { icon: <Ticket size={22} />, label: 'Movies', color: 'text-amber-500' },
+              { icon: <Activity size={22} />, label: 'Events', color: 'text-green-500' }
+            ].map((item, i) => (
+              <button key={i} className="flex flex-col items-center">
+                <div className={`w-14 h-14 rounded-2xl flex items-center justify-center ${item.color} mb-2 bg-gray-50/80`}>
+                  {item.icon}
+                </div>
+                <span className="text-[10px] text-gray-500 font-black">{item.label}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Financial Section */}
+        <div className="bg-white rounded-[2.5rem] p-6 shadow-sm border border-gray-50">
+          <h2 className="text-xl font-black text-gray-800 mb-6">Finance</h2>
+          <div className="grid grid-cols-4 gap-4">
+            {[
+              { icon: <ShieldCheck size={22} />, label: 'Insurance', color: 'text-emerald-500' },
+              { icon: <Coins size={22} />, label: 'Gold', color: 'text-yellow-600' },
+              { icon: <Wallet size={22} />, label: 'Loan', color: 'text-indigo-500' },
+              { icon: <HelpCircle size={22} />, label: 'Help', color: 'text-slate-400' }
+            ].map((item, i) => (
+              <button key={i} className="flex flex-col items-center">
+                <div className={`w-14 h-14 rounded-2xl flex items-center justify-center ${item.color} mb-2 bg-gray-50/80`}>
+                  {item.icon}
+                </div>
+                <span className="text-[10px] text-gray-500 font-black">{item.label}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  const PaymentsScreen = () => (
+    <div className="flex flex-col h-full bg-[#c026d3] text-white p-6 relative overflow-hidden">
+      <div className="flex justify-between items-center mb-10 pt-4">
+        <button className="bg-white/10 px-5 py-2 rounded-full text-xs font-black border border-white/5">Check balance</button>
+        <div className="w-10 h-10 rounded-full bg-slate-400 flex items-center justify-center text-white font-bold border-2 border-white/20">Y</div>
+      </div>
+      <div className="flex-1 flex flex-col items-center">
+        <div className="text-[3.5rem] font-light mb-10 flex items-baseline tracking-tight leading-none text-center">
+          <span className="text-2xl font-light mr-3 opacity-60">₹</span>{formatCurrency(paymentAmount)}
+        </div>
+        <div className="bg-white/10 px-6 py-3 rounded-full flex items-center space-x-3 border border-white/5 mb-14 backdrop-blur-sm">
+          <div className="bg-white px-2 py-0.5 rounded text-[9px] font-black text-[#c026d3]">UPI</div>
+          <span className="text-sm font-bold tracking-tight">8130946840@slc</span>
+        </div>
+        <div className="grid grid-cols-3 gap-y-12 gap-x-20 w-full max-w-[300px] mb-14">
+          {[1, 2, 3, 4, 5, 6, 7, 8, 9, '.', 0, 'back'].map((key) => (
+            <button key={key} onClick={() => handleKeypad(key)} className="text-4xl font-bold flex items-center justify-center active:opacity-20 transition-opacity">
+              {key === 'back' ? <ChevronRight className="rotate-180" size={36} /> : key}
+            </button>
+          ))}
+        </div>
+        <div className="flex w-full space-x-6 px-4">
+          <button onClick={() => setCurrentView('success')} className="flex-1 bg-white/15 py-6 rounded-[2rem] font-black text-xl active:bg-white/25">Receive</button>
+          <button onClick={() => setCurrentView('success')} className="flex-1 bg-white/15 py-6 rounded-[2rem] font-black text-xl active:bg-white/25">Send</button>
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="flex justify-center bg-zinc-950 min-h-screen select-none font-sans overflow-hidden antialiased">
+      <div className="w-full max-w-[430px] bg-white h-screen relative flex flex-col shadow-2xl overflow-hidden">
+        
+        <div className="flex-1 overflow-hidden relative">
+          {currentView === 'main' ? (
+            <>
+              {activeTab === 0 && <BankingScreen />}
+              {activeTab === 1 && <ExploreScreen />}
+              {activeTab === 2 && <PaymentsScreen />}
+              {activeTab === 3 && (
+                <div className="flex flex-col h-full bg-white p-10 items-center justify-center text-center">
+                  <div className="w-20 h-20 rounded-full bg-red-50 flex items-center justify-center text-red-500 mb-10"><Smartphone size={40} /></div>
+                  <h1 className="text-3xl font-black text-gray-900 mb-4">No Active Credit</h1>
+                  <button onClick={() => setActiveTab(0)} className="w-full bg-[#c026d3] text-white py-5 rounded-[2rem] font-black">Go to Banking</button>
+                </div>
+              )}
+              {activeTab === 4 && <HistoryScreen />}
+            </>
+          ) : (
+            <>
+              {currentView === 'add-money' && <AddMoneyScreen />}
+              {currentView === 'bill-pay' && <BillPayScreen />}
+              {currentView === 'success' && <SuccessScreen />}
+            </>
+          )}
+        </div>
+
+        {currentView === 'main' && (
+          <div className="h-24 bg-white flex items-center justify-around px-6 border-t border-gray-50 z-50">
+            {[
+              { id: 0, icon: <Home size={26} /> },
+              { id: 1, icon: <LayoutGrid size={26} /> },
+              { id: 2, icon: <Scan size={34} />, center: true },
+              { id: 3, icon: <CreditCard size={26} /> },
+              { id: 4, icon: <Clock size={26} /> }
+            ].map((item) => (
+              <button
+                key={item.id}
+                onClick={() => setActiveTab(item.id)}
+                className={`relative flex flex-col items-center justify-center h-full transition-all duration-300 ${
+                  item.center 
+                    ? 'w-16 h-16 bg-white border border-gray-100 rounded-[1.5rem] -translate-y-9 shadow-xl text-gray-700 active:scale-90 active:shadow-md' 
+                    : activeTab === item.id ? 'text-black scale-110' : 'text-gray-200'
+                }`}
+              >
+                <div className={`${item.center && activeTab === 2 ? 'text-[#c026d3]' : ''}`}>
+                  {item.icon}
+                </div>
+                {activeTab === item.id && !item.center && (
+                  <div className="absolute bottom-4 w-1.5 h-1.5 bg-black rounded-full"></div>
+                )}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default App;
+
